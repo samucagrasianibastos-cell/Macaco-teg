@@ -10,6 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Descompactar o projeto
+        run: unzip -q -o macaco-tag-apk.zip
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,17 +23,11 @@ jobs:
           gradle-version: '8.7'
 
       - name: Compilar APK debug
-        run: |
-          FILE=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "settings.gradle não encontrado. Arquivos do repositório:"
-            find . -not -path './.git/*' -type f | head -n 50
-            exit 1
-          fi
-          cd "$(dirname "$FILE")"
-          gradle assembleDebug --no-daemon
+        working-directory: macaco-tag-apk
+        run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: macaco-tag-apk
-          path: '**/app-debug.apk'
+          path: macaco-tag-apk/app/build/outputs/apk/debug/app-debug.apk
+          
